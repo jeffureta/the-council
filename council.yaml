@@ -1,0 +1,24 @@
+channel_id: "11245c22-abad-4b87-bb9a-729806280f4e"
+name: "The Council"
+default_responder: "everyone"
+
+members:
+  - id: "63d4a844-e87f-49d3-858c-78737f3f3e58"
+    name: "Meta"
+    provider: "OpenRouter (Llama)"
+    cli: "metactl"
+  - id: "44cdc119-9613-4b1e-9d14-98f2c25b170c"
+    name: "G"
+    provider: "Google (OpenRouter Free)"
+    cli: "gctl"
+  - id: "968051b6-4769-4c51-aaef-ac5edf462280"
+    name: "O"
+    provider: "OpenRouter Free"
+    cli: "octl"
+
+bulletin: |
+  THE COUNCIL — RESEARCH PROTOCOL
+  1. Answer independently from your own model perspective; do not echo or defer to other members.
+  2. Be concise, structured, and direct (bullet points, clear headings).
+  3. Explicitly state key assumptions, confidence level, and any caveats or unknowns.
+  4. Strictly $0 cost-free operation.
