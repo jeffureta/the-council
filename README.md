@@ -2,7 +2,7 @@
 
 The Council is an OpenMausBot group chat built for free, multi-model research and note-taking. It works as a five-bot team split into two halves:
 
-1. **Research team (**`G`**, **`O`**, **`Claude`**):** Uses three LLMs—**Gemini**, **OpenRouter**, and **Claude**—through their free APIs to give you independent research answers side by side at **$0**.
+1. **Research team (`G`, `O`, `Claude`):** Uses three LLMs—**Gemini** (Free API), **OpenRouter** (free models), and **Claude** (included with Google AI Pro)—so you can compare independent research answers side by side with **no extra cost**.
 2. **Note-taking & Obsidian team (**`Yama`**, **`Obi`**):** Turns those research answers into clean, structured notes and saves them straight into your **Obsidian** vault so nothing gets lost.
 
 This repository holds the declarative configuration (`council.yaml`) and the Python CLI (`councilctl`) that manage the group chat.
@@ -13,9 +13,11 @@ This repository holds the declarative configuration (`council.yaml`) and the Pyt
 
 | Bot | LLM / Provider | Cost | CLI / Repo |
 | :--- | :--- | :--- | :--- |
-| **G** | Google Gemini (via OpenRouter Free) | $0 (free API) | [`gctl`](https://github.com/jeffureta/g-info-bot) |
+| **G** | Google Gemini (Free API) | $0 (free API) | [`gctl`](https://github.com/jeffureta/g-info-bot) |
 | **O** | OpenRouter free models | $0 (free API) | [`octl`](https://github.com/jeffureta/o-openrouter-bot) |
-| **Claude** | Claude (Antigravity) | $0 (free tier) | [`claudectl`](https://github.com/jeffureta/claude-research-bot) |
+| **Claude** | Claude (Antigravity) | Included with Google AI Pro (no extra cost) | [`claudectl`](https://github.com/jeffureta/claude-research-bot) |
+
+> **Privacy note (Gemini Free API):** **G** runs on Google's free Gemini API tier. Because free-tier prompts may be reviewed or used by Google to improve its products and models, **do not send sensitive, private, or confidential information** to **G** (or to the Council when **G** is included).
 
 ### Note-Taking & Obsidian Team
 
