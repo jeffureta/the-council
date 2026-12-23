@@ -1,16 +1,36 @@
 # The Council
 
-The Council is an OpenMausBot group chat built for free, multi-model research. It brings together three LLMs—**Gemini** (**G**), **OpenRouter** (**O**), and **Claude** (**Claude**)—using their free APIs so you can compare independent answers side by side at **$0**.
+The Council is an OpenMausBot group chat built for free, multi-model research and note-taking. It works as a five-bot team split into two halves:
+
+1. **Research team (**`G`**, **`O`**, **`Claude`**):** Uses three LLMs—**Gemini**, **OpenRouter**, and **Claude**—through their free APIs to give you independent research answers side by side at **$0**.
+2. **Note-taking & Obsidian team (**`Yama`**, **`Obi`**):** Turns those research answers into clean, structured notes and saves them straight into your **Obsidian** vault so nothing gets lost.
 
 This repository holds the declarative configuration (`council.yaml`) and the Python CLI (`councilctl`) that manage the group chat.
 
 ## Members
 
-| Bot | LLM / Provider | Cost | CLI |
+### Research Team ($0 Free APIs)
+
+| Bot | LLM / Provider | Cost | CLI / Repo |
 | :--- | :--- | :--- | :--- |
 | **G** | Google Gemini (via OpenRouter Free) | $0 (free API) | [`gctl`](https://github.com/jeffureta/g-info-bot) |
 | **O** | OpenRouter free models | $0 (free API) | [`octl`](https://github.com/jeffureta/o-openrouter-bot) |
 | **Claude** | Claude (Antigravity) | $0 (free tier) | [`claudectl`](https://github.com/jeffureta/claude-research-bot) |
+
+### Note-Taking & Obsidian Team
+
+| Bot | Role | CLI / Repo |
+| :--- | :--- | :--- |
+| **Yama** | Note-taking Bot — organizes research answers into clear, readable notes | [`yama`](https://github.com/jeffureta/yama) |
+| **Obi** | Obsidian Bot — saves and manages those notes inside your Obsidian vault | [`obictl`](https://github.com/jeffureta/obi) |
+
+## How It Works
+
+1. **Ask a question:** Send a prompt to the Council (or run `councilctl ask "..."`).
+2. **Parallel research:** **G**, **O**, and **Claude** each answer independently using free APIs.
+3. **Archive locally:** `councilctl archive` saves the side-by-side comparison as a Markdown file in `research/` (gitignored by default so private notes stay local).
+4. **Take notes:** **Yama** distills the findings into structured, easy-to-scan notes.
+5. **Save to Obsidian:** **Obi** files those notes directly into your Obsidian vault via iCloud Drive so they are searchable across devices.
 
 ## Installation
 
@@ -36,7 +56,7 @@ councilctl sync
 
 ### Research & Archive
 
-Send a question to all three models and save their answers as a side-by-side Markdown report:
+Send a question to the research models and save their answers as a side-by-side Markdown report:
 
 ```bash
 councilctl ask "What is the best local SQLite backup strategy?"
