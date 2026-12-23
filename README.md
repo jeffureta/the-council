@@ -36,10 +36,33 @@ This repository holds the declarative configuration (`council.yaml`) and the Pyt
 
 ## Installation
 
+### Option 1: Let an AI Agent Do It (Easiest)
+
+Copy and paste this prompt into your AI coding agent (Claude, Gemini, Codex, etc.):
+
+```text
+Please install and verify The Council (https://github.com/jeffureta/the-council) on my machine:
+
+1. Clone https://github.com/jeffureta/the-council.git (if not already cloned) and cd into it.
+2. Create a Python virtual environment at `.venv` and install the package with dev extras:
+   python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"
+3. Run the test suite:
+   .venv/bin/pytest -q --tb=short
+4. Validate the declarative config:
+   .venv/bin/councilctl validate
+5. Report any errors, test results, and remind me which optional keys/tokens I still need to configure locally (do not ask me to paste API keys into chat, and never commit secrets).
+6. Remind me that G uses the free Gemini API tier, so I should not send sensitive or confidential information through it.
+```
+
+### Option 2: Manual Setup
+
 ```bash
+git clone https://github.com/jeffureta/the-council.git
+cd the-council
 python3 -m venv .venv
 .venv/bin/pip install -e ".[dev]"
 .venv/bin/pytest -q --tb=short
+.venv/bin/councilctl validate
 ```
 
 ## Usage
