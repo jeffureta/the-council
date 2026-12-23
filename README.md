@@ -8,9 +8,9 @@ This repository holds the declarative configuration (`council.yaml`) and the Pyt
 
 | Bot | LLM / Provider | Cost | CLI |
 | :--- | :--- | :--- | :--- |
-| **G** | Google Gemini (via OpenRouter Free) | $0 (free API) | `gctl` |
-| **O** | OpenRouter free models | $0 (free API) | `octl` |
-| **Claude** | Claude (Antigravity) | $0 (free tier) | `claudectl` |
+| **G** | Google Gemini (via OpenRouter Free) | $0 (free API) | [`gctl`](https://github.com/jeffureta/g-info-bot) |
+| **O** | OpenRouter free models | $0 (free API) | [`octl`](https://github.com/jeffureta/o-openrouter-bot) |
+| **Claude** | Claude (Antigravity) | $0 (free tier) | [`claudectl`](https://github.com/jeffureta/claude-research-bot) |
 
 ## Installation
 
