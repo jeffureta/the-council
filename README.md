@@ -85,8 +85,12 @@ Send a question to the research models and save their answers as a side-by-side 
 
 ```bash
 councilctl ask "What is the best local SQLite backup strategy?"
+councilctl ask "Critique this expert's claims" --youtube "https://youtu.be/<video_id>"
+councilctl youtube "https://youtu.be/<video_id>" --max-tokens 3000
 councilctl archive --question "SQLite backup strategy"
 ```
+
+YouTube research uses `$0` pure-Python caption extraction (`youtube-transcript-api`) with noise stripping, sparse `[MM:SS]` anchors, deterministic `--max-tokens` compression (default `3000`), and local disk caching in `.cache/youtube/` (gitignored).
 
 Saved reports are written to `research/` (gitignored by default so private notes stay local).
 
