@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 from pathlib import Path
 import sys
 
@@ -10,6 +11,11 @@ from the_council.client import OpenMausBotClient, OpenMausBotError
 from the_council.config import ConfigError, load_config, validate_config
 from the_council.report import render_research_markdown, save_report
 from the_council.sync import compute_channel_diff, sync_channel
+from the_council.youtube import (
+    YouTubeError,
+    build_expert_research_prompt,
+    fetch_youtube_video,
+)
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -32,6 +38,42 @@ def _build_parser() -> argparse.ArgumentParser:
     p_ask = sub.add_parser("ask", help="Post a research question to The Council")
     p_ask.add_argument("question", help="Research question to post")
     p_ask.add_argument("--config", default="council.yaml", help="Path to council.yaml")
+    p_ask.add_argument(
+        "--youtube",
+        action="append",
+        default=[],
+        help="YouTube URL or video ID to include as an expert source (repeatable)",
+    )
+    p_ask.add_argument(
+        "--max-tokens",
+        type=int,
+        default=3000,
+        help="Maximum estimated tokens per YouTube transcript (default: 3000)",
+    )
+    p_ask.add_argument(
+        "--no-cache",
+        action="store_true",
+        help="Bypass the local .cache/youtube transcript cache",
+    )
+
+    p_yt = sub.add_parser("youtube", help="Extract and preview a token-optimized YouTube transcript")
+    p_yt.add_argument("url", help="YouTube URL or 11-character video ID")
+    p_yt.add_argument(
+        "--max-tokens",
+        type=int,
+        default=3000,
+        help="Maximum estimated tokens (default: 3000)",
+    )
+    p_yt.add_argument(
+        "--no-cache",
+        action="store_true",
+        help="Bypass the local .cache/youtube transcript cache",
+    )
+    p_yt.add_argument(
+        "--json",
+        action="store_true",
+        help="Output extracted video payload as JSON",
+    )
 
     p_arch = sub.add_parser("archive", help="Archive latest messages from The Council to research/")
     p_arch.add_argument("--config", default="council.yaml", help="Path to council.yaml")
@@ -44,6 +86,28 @@ def _build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     parser = _build_parser()
     args = parser.parse_args(argv)
+
+    if args.command == "youtube":
+        try:
+            video = fetch_youtube_video(
+                args.url,
+                max_tokens=args.max_tokens,
+                use_cache=not args.no_cache,
+            )
+        except YouTubeError as exc:
+            print(f"YouTube error: {exc}", file=sys.stderr)
+            return 1
+        if args.json:
+            print(json.dumps(video.to_dict(), indent=2, ensure_ascii=False))
+        else:
+            cache_tag = " [cached]" if video.from_cache else ""
+            trunc_tag = " [compressed]" if video.truncated else ""
+            print(f"{video.title} — {video.author}{cache_tag}")
+            print(f"URL: {video.url}")
+            print(f"Tokens: {video.raw_tokens} -> {video.compressed_tokens}{trunc_tag}")
+            print("")
+            print(video.transcript)
+        return 0
 
     try:
         cfg = load_config(args.config)
@@ -79,7 +143,18 @@ def main(argv: list[str] | None = None) -> int:
             return 0
 
         if args.command == "ask":
-            client.send_channel_message(cfg.channel_id, args.question)
+            message_text = args.question
+            if args.youtube:
+                videos = [
+                    fetch_youtube_video(
+                        url,
+                        max_tokens=args.max_tokens,
+                        use_cache=not args.no_cache,
+                    )
+                    for url in args.youtube
+                ]
+                message_text = build_expert_research_prompt(args.question, videos)
+            client.send_channel_message(cfg.channel_id, message_text)
             print(f"Posted question to The Council ({cfg.channel_id}).")
             return 0
 
@@ -94,6 +169,9 @@ def main(argv: list[str] | None = None) -> int:
             out = save_report(Path(args.output_dir), args.question, md)
             print(f"Saved report to {out}")
             return 0
+    except YouTubeError as exc:
+        print(f"YouTube error: {exc}", file=sys.stderr)
+        return 1
     except OpenMausBotError as exc:
         print(f"OpenMausBot error: {exc}", file=sys.stderr)
         return 1
