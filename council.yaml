@@ -16,6 +16,12 @@ members:
     provider: "OpenRouter Free"
     cli: "octl"
 
+groups:
+  council:
+    - "G"
+    - "O"
+    - "Claude"
+
 bulletin: |
   THE COUNCIL — RESEARCH PROTOCOL
   1. Answer independently from your own model perspective; do not echo or defer to other members.

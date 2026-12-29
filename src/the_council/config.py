@@ -28,6 +28,7 @@ class CouncilConfig:
     default_responder: str
     members: list[CouncilMember] = field(default_factory=list)
     bulletin: str = ""
+    groups: dict[str, list[str]] = field(default_factory=dict)
 
 
 def load_config(path: Path | str) -> CouncilConfig:
@@ -52,12 +53,23 @@ def load_config(path: Path | str) -> CouncilConfig:
         if isinstance(m, dict)
     ]
 
+    groups_raw = raw.get("groups") or {}
+    groups: dict[str, list[str]] = {}
+    if isinstance(groups_raw, dict):
+        for alias, names in groups_raw.items():
+            key = str(alias).strip().lower()
+            if isinstance(names, list):
+                groups[key] = [str(n).strip() for n in names if str(n).strip()]
+            else:
+                groups[key] = []
+
     return CouncilConfig(
         channel_id=str(raw.get("channel_id", "")).strip(),
         name=str(raw.get("name", "")).strip(),
         default_responder=str(raw.get("default_responder", "")).strip(),
         members=members,
         bulletin=str(raw.get("bulletin", "")).strip(),
+        groups=groups,
     )
 
 
@@ -87,3 +99,17 @@ def validate_config(config: CouncilConfig) -> None:
         if member.id in seen_ids:
             raise ConfigError(f"Duplicate member id: {member.id}")
         seen_ids.add(member.id)
+
+    for alias, names in config.groups.items():
+        if not alias.strip():
+            raise ConfigError("Group alias must be non-empty.")
+        if not names:
+            raise ConfigError(f"Group '{alias}' must be a non-empty list of member names.")
+        seen_names: set[str] = set()
+        for name in names:
+            if not name.strip():
+                raise ConfigError(f"Group '{alias}' contains an empty member name.")
+            lowered = name.lower()
+            if lowered in seen_names:
+                raise ConfigError(f"Duplicate member '{name}' in group '{alias}'.")
+            seen_names.add(lowered)
