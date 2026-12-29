@@ -9,8 +9,10 @@ import sys
 
 from the_council.client import OpenMausBotClient, OpenMausBotError
 from the_council.config import ConfigError, load_config, validate_config
+from the_council.mentions import expand_group_mentions
 from the_council.report import render_research_markdown, save_report
 from the_council.sync import compute_channel_diff, sync_channel
+from the_council.watch import ChannelWatcher
 from the_council.youtube import (
     YouTubeError,
     build_expert_research_prompt,
@@ -80,6 +82,23 @@ def _build_parser() -> argparse.ArgumentParser:
     p_arch.add_argument("--output-dir", default="research", help="Output directory for Markdown")
     p_arch.add_argument("--question", default="Latest Council Session", help="Report title")
 
+    p_watch = sub.add_parser(
+        "watch",
+        help="Watch OpenMausBot UI messages and relay group-call triggers (e.g. Council -> @G @O @Claude)",
+    )
+    p_watch.add_argument("--config", default="council.yaml", help="Path to council.yaml")
+    p_watch.add_argument(
+        "--interval",
+        type=float,
+        default=2.0,
+        help="Polling interval in seconds (default: 2.0)",
+    )
+    p_watch.add_argument(
+        "--once",
+        action="store_true",
+        help="Seed history, poll once, and exit",
+    )
+
     return parser
 
 
@@ -143,7 +162,8 @@ def main(argv: list[str] | None = None) -> int:
             return 0
 
         if args.command == "ask":
-            message_text = args.question
+            expanded_question, _ = expand_group_mentions(args.question, cfg.groups)
+            message_text = expanded_question
             if args.youtube:
                 videos = [
                     fetch_youtube_video(
@@ -153,9 +173,17 @@ def main(argv: list[str] | None = None) -> int:
                     )
                     for url in args.youtube
                 ]
-                message_text = build_expert_research_prompt(args.question, videos)
+                message_text = build_expert_research_prompt(expanded_question, videos)
             client.send_channel_message(cfg.channel_id, message_text)
             print(f"Posted question to The Council ({cfg.channel_id}).")
+            return 0
+
+        if args.command == "watch":
+            watcher = ChannelWatcher(client, cfg)
+            try:
+                watcher.run(interval=args.interval, once=args.once)
+            except KeyboardInterrupt:
+                print("\nStopped watching The Council.")
             return 0
 
         if args.command == "archive":

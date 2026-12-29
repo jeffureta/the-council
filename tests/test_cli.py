@@ -122,3 +122,47 @@ def test_cli_youtube_handles_error(capsys, monkeypatch) -> None:
     code = main(["youtube", "https://youtu.be/dQw4w9WgXcQ"])
     assert code == 1
     assert "Captions disabled" in capsys.readouterr().err
+
+
+def test_cli_ask_expands_group_mention(tmp_path: Path, monkeypatch) -> None:
+    cfg = tmp_path / "council.yaml"
+    cfg.write_text(
+        """
+channel_id: "chan-1"
+name: "The Council"
+default_responder: "everyone"
+members:
+  - id: "b1"
+    name: "G"
+  - id: "b2"
+    name: "O"
+  - id: "b3"
+    name: "Claude"
+groups:
+  council:
+    - "G"
+    - "O"
+    - "Claude"
+bulletin: "Research Protocol"
+""".strip()
+    )
+    mock_client = MagicMock()
+    monkeypatch.setattr("the_council.cli.OpenMausBotClient", lambda *a, **kw: mock_client)
+
+    code = main(["ask", "Council, best local cache?", "--config", str(cfg)])
+    assert code == 0
+    mock_client.send_channel_message.assert_called_once_with(
+        "chan-1",
+        "@G @O @Claude, best local cache?",
+    )
+
+
+def test_cli_watch_once_invokes_watcher(tmp_path: Path, monkeypatch) -> None:
+    cfg = _write_cfg(tmp_path)
+    mock_client = MagicMock()
+    mock_client.get_channel_messages.return_value = []
+    monkeypatch.setattr("the_council.cli.OpenMausBotClient", lambda *a, **kw: mock_client)
+
+    code = main(["watch", "--config", str(cfg), "--once"])
+    assert code == 0
+    assert mock_client.get_channel_messages.call_count == 2

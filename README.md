@@ -84,11 +84,15 @@ councilctl sync
 Send a question to the research models and save their answers as a side-by-side Markdown report:
 
 ```bash
-councilctl ask "What is the best local SQLite backup strategy?"
+councilctl ask "Council, what is the best local SQLite backup strategy?"
+councilctl ask "@Council compare Redis vs SQLite"
 councilctl ask "Critique this expert's claims" --youtube "https://youtu.be/<video_id>"
 councilctl youtube "https://youtu.be/<video_id>" --max-tokens 3000
+councilctl watch --interval 2.0
 councilctl archive --question "SQLite backup strategy"
 ```
+
+Collective group calls are defined declaratively in `council.yaml` under `groups:` (default: `council: [G, O, Claude]`). Typing `Council` at the start of a message or `@Council` anywhere expands to `@G @O @Claude` both in `councilctl ask` and when `councilctl watch` is running as a lightweight UI relay.
 
 YouTube research uses `$0` pure-Python caption extraction (`youtube-transcript-api`) with noise stripping, sparse `[MM:SS]` anchors, deterministic `--max-tokens` compression (default `3000`), and local disk caching in `.cache/youtube/` (gitignored).
 
